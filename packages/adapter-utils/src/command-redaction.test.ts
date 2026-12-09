@@ -359,8 +359,13 @@ describe("SigV4 presigned URLs", () => {
   });
 
   it("strips trailing punctuation around presigned URLs without losing redaction safety", () => {
+    const signatureLastQuery = [
+      ...query.filter((part) => !part.startsWith("X-Amz-Signature=")),
+      `X-Amz-Signature=${signature}`,
+    ];
+    const signatureLastUrl = `https://uploads-example.s3.us-east-1.amazonaws.com/receipts/r-1.pdf?${signatureLastQuery.join("&")}`;
     for (const suffix of ["", ".", "),", ",;)", "]}."]) {
-      const wrapped = `(${presignedUrl}${suffix}`;
+      const wrapped = `(${signatureLastUrl}${suffix}`;
       expect(redactCommandText(wrapped)).toBe(wrapped);
     }
   });
