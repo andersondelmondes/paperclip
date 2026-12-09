@@ -156,12 +156,13 @@ function uniqueAttachmentRefs(refs: AttachmentRef[]): AttachmentRef[] {
   );
 }
 
-export function TaskChatMessageBody({ item, text = item.text, testId, onImageClick, replayPartial = false, children }: {
+export function TaskChatMessageBody({ item, text = item.text, testId, quoteCommentId, onImageClick, replayPartial = false, children }: {
   item: TaskChatMessageItem;
   text?: string;
   /** The text on screen is not whole yet, so replays mask it (see `chatReplayContent`). */
   replayPartial?: boolean;
   testId?: string;
+  quoteCommentId?: string;
   onImageClick?: (src: string) => void;
   children?: ReactNode;
 }) {
@@ -173,6 +174,7 @@ export function TaskChatMessageBody({ item, text = item.text, testId, onImageCli
       data-conversation-text={ownMessage ? "human" : progress ? "progress" : "final"}
       data-reply-run={item.author === "agent" && !item.optimistic && item.origin !== "fast_response"
         && (item.origin === "comment" || item.channel === "final") ? item.sourceRunId : undefined}
+      data-quote-comment={quoteCommentId}
       data-testid={testId ?? (human ? "task-chat-human-bubble" : "task-chat-agent-bubble")}
       className={cn(
         "min-w-0 max-w-full break-words py-2 text-sm",
@@ -338,7 +340,8 @@ function TaskChatBubbleContent({
         />
       ) : null}
       {bodyText.length > 0 ? (
-        <TaskChatMessageBody item={item} text={bodyText} onImageClick={openImage} replayPartial={replayPartial}>
+        <TaskChatMessageBody item={item} text={bodyText} onImageClick={openImage} replayPartial={replayPartial}
+          quoteCommentId={!item.optimistic && !item.streaming ? item.id : undefined}>
           <StandaloneSchemaBlockList markdown={item.text} schemaBlocks={item.schemaBlocks} />
           <CommentKvLabelsBar kvLabels={item.kvLabels} />
         </TaskChatMessageBody>

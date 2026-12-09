@@ -1,3 +1,4 @@
+import { useQuoteComposer } from "./SelectedCommentQuote";
 import { createUuid } from "@/lib/uuid";
 import { ANALYTICS_MASK_CLASS, chatReplayContent } from "@/lib/analytics/privacy";
 import { useCurrentAccountGuard } from "../hooks/useAccountBoundMutation";
@@ -2160,7 +2161,7 @@ function IssueChatUserMessage({
             Comment deleted
           </div>
         ) : (
-          <div className="min-w-0 max-w-full space-y-3">
+          <div className="min-w-0 max-w-full space-y-3" data-quote-comment={!pending && !queued && anchorId === `comment-${commentId}` ? commentId : undefined}>
             <IssueChatTextParts
               message={message}
               onAccent={isCurrentUser && !queued}
@@ -2628,7 +2629,9 @@ function IssueChatAssistantMessage({
               </div>
             ) : (
               <div className="min-w-0 max-w-full space-y-3">
-                <IssueChatAssistantParts message={message} hasCoT={false} />
+                <div className="contents" data-quote-comment={commentId && anchorId === `comment-${commentId}` ? commentId : undefined}>
+                  <IssueChatAssistantParts message={message} hasCoT={false} />
+                </div>
                 <StandaloneSchemaBlockList
                   markdown={copyText}
                   schemaBlocks={commentSchemaBlocks}
@@ -4838,6 +4841,7 @@ const IssueChatComposer = forwardRef<
   const reassignTriggerRef = useRef<HTMLButtonElement | null>(null);
   const focusAssigneeOnDialogCloseRef = useRef(false);
   const editorRef = useRef<MarkdownEditorRef>(null);
+  useQuoteComposer(editorRef, Boolean(draftKey && !uncertainSubmission && !submitting));
   const composerContainerRef = useRef<HTMLDivElement | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canAcceptFiles =
