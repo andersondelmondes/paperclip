@@ -357,4 +357,21 @@ describe("SigV4 presigned URLs", () => {
   it("still collects a SigV4 presigned URL as private in diagnostic environment secrets", () => {
     expect(collectDiagnosticEnvironmentSecrets({ PUBLIC_KEY: presignedUrl })).toEqual([presignedUrl]);
   });
+
+  it("strips trailing punctuation around presigned URLs without losing redaction safety", () => {
+    for (const suffix of ["", ".", "),", ",;)", "]}."]) {
+      const wrapped = `(${presignedUrl}${suffix}`;
+      expect(redactCommandText(wrapped)).toBe(wrapped);
+    }
+  });
+
+  it("handles long runs of trailing delimiter characters in linear time", () => {
+    const longDelimiterRun = `X-Amz-Signature=${signature} https://${".".repeat(65_536)}x`;
+    const startedAt = performance.now();
+    const redacted = redactCommandText(longDelimiterRun);
+    const elapsedMs = performance.now() - startedAt;
+
+    expect(redacted).toBe(longDelimiterRun);
+    expect(elapsedMs).toBeLessThan(500);
+  });
 });

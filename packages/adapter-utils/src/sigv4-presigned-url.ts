@@ -8,7 +8,7 @@
 // Every other parameter is redacted as before, and a URL that is itself the
 // value of a secret-named assignment or option is still hidden whole.
 const PRESIGNED_URL_RE = /https:\/\/(?:[^\s"'`<>\\]|\\{1,2}u0026)+/gi;
-const PRESIGNED_URL_TRAILING_DELIMITERS_RE = /[)\]}.,;]+$/;
+const PRESIGNED_URL_TRAILING_DELIMITERS = new Set([")", "]", "}", ".", ",", ";"]);
 const PRESIGNED_QUERY_SEPARATOR_RE = /(&|\\{1,2}u0026)/i;
 
 const SIGV4_CREDENTIAL_RAW_RE =
@@ -78,10 +78,18 @@ function isKeptSigV4Parameter(
   return !variants.some(containsSecretToken);
 }
 
+function splitTrailingDelimiters(value: string): { url: string; trailing: string } {
+  let end = value.length;
+  while (end > 0 && PRESIGNED_URL_TRAILING_DELIMITERS.has(value.charAt(end - 1))) {
+    end -= 1;
+  }
+  return end === value.length
+    ? { url: value, trailing: "" }
+    : { url: value.slice(0, end), trailing: value.slice(end) };
+}
+
 function splitPresignedUrlCandidate(match: string) {
-  const trailingMatch = PRESIGNED_URL_TRAILING_DELIMITERS_RE.exec(match);
-  const trailing = trailingMatch ? trailingMatch[0] : "";
-  const url = trailing ? match.slice(0, -trailing.length) : match;
+  const { url, trailing } = splitTrailingDelimiters(match);
   const queryStart = url.indexOf("?");
   if (queryStart < 0) return null;
   // The capture group keeps each separator at an odd index.
