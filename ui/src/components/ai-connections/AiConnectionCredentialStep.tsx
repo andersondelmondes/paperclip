@@ -123,7 +123,7 @@ function SubscriptionConnectionStep({ defaultAccountDialog, connectPage, provide
     {loading && !dialogFields ? <p role="status" className="text-sm text-muted-foreground">Preparing sign-in…</p> : <AgentProviderConnection
       key={JSON.stringify([companyId, provider, connectionId, requestedEnvironment?.id])}
       companyId={companyId}
-      adapterType={provider === "google" ? "antigravity_runtime" : provider === "anthropic" ? "claude_local" : provider === "xai" ? "grok_local" : "codex_local"}
+      adapterType={provider === "google" ? "antigravity_runtime" : provider === "anthropic" ? "claude_local" : provider === "xai" ? "grok_local" : provider === "antigravity" ? "agy_local" : "codex_local"}
       environmentId={environmentId}
       canLogin={!loading && canLogin}
       requiresAgent={environmentLoginRequiresAgent(environment, caps.data)}

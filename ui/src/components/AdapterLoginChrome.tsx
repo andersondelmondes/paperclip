@@ -56,7 +56,9 @@ export type AdapterLoginChrome = "panel" | "onboarding";
 export const CONNECT_SOURCE_NAMES: Record<string, string> = {
   claude_local: "Claude",
   codex_local: "OpenAI",
+  gemini_local: "Gemini",
   grok_local: "Grok",
+  agy_local: "Antigravity",
   antigravity_runtime: "Antigravity",
 };
 
@@ -769,7 +771,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   /** Omit the inline retry link when an error/expiry is already surfaced on the primary footer CTA. */
   primaryHandlesRetry?: boolean;
   onSubmittingChange?: (submitting: boolean) => void;
-  login?: { isolated?: boolean; authorizationUrl?: string | null; code?: string | null; accountLabel?: string | null; submitCode?: (code: string) => Promise<void>; preparing: boolean; status?: "ready" | "sign_in_required" | "expired" | null; error: string | null; retry: () => void };
+  login?: { isolated?: boolean; command?: string; authorizationUrl?: string | null; code?: string | null; accountLabel?: string | null; submitCode?: (code: string) => Promise<void>; preparing: boolean; status?: "ready" | "sign_in_required" | "expired" | null; error: string | null; retry: () => void };
 }) {
   const onboardingSignIn = useContext(OnboardingSignInMark);
   const [browserCode, setBrowserCode] = useState("");
@@ -788,8 +790,9 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     onSubmittingChange?.(submitting || codeSubmitted);
   }, [submitting, codeSubmitted, onSubmittingChange]);
   useEffect(() => () => onSubmittingChange?.(false), [onSubmittingChange]);
-  const provider = adapterType === "antigravity_runtime" ? "Antigravity" : adapterType === "claude_local" ? "Claude Code" : adapterType === "grok_local" ? "Grok CLI" : "Codex CLI";
-  const isolated = login?.isolated ?? (adapterType === "codex_local" || adapterType === "grok_local");
+  const provider = adapterType === "antigravity_runtime" ? "Antigravity" : adapterType === "claude_local" ? "Claude Code" : adapterType === "grok_local" ? "Grok CLI" : adapterType === "agy_local" ? "Antigravity (agy)" : "Codex CLI";
+  const isolated = login?.isolated ?? (adapterType === "codex_local" || adapterType === "grok_local" || adapterType === "agy_local");
+  const command = login?.command;
   const browserLogin = isBrowserLoginAdapter(adapterType);
   const hostedGoogleRedirect = adapterType === "antigravity_runtime" && Boolean(hostedRedirect);
   const optionalHostedGoogleRedirect = adapterType === "antigravity_runtime" && hostedRedirect === "optional";
@@ -854,6 +857,13 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
       <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
       {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>Use a different account</button>}
     </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
+    {!browserLogin && !ready && !needsRetry && command && <>
+      <p>Run this in a terminal on that machine and finish signing in in your browser. We’ll check automatically when you return.</p>
+      <div className="flex min-w-0 max-w-full items-start gap-2 rounded-md border bg-muted p-3 text-foreground">
+        <pre className={cn("min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs", ANALYTICS_NO_CAPTURE_CLASS)}><code>{command}</code></pre>
+        <LoginCardCopyButton value={command} label="Copy sign-in command" />
+      </div>
+    </>}
     {awaitingBrowserSignIn && <p role="status" className={cn("flex items-center gap-2", onboardingSignIn && "justify-center")}>
       <Loader2 aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
       Preparing browser sign-in…
