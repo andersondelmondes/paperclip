@@ -95,6 +95,13 @@ const WORKSPACE_SCAN_NOTICES: Record<string, { title: string; nextAction: string
 };
 
 const SETUP_FAILURE_NOTICES: Record<string, StrandedRecoveryNoticeSeed> = {
+  binding_not_allowed: {
+    title: "Secret not allowed by the low-trust boundary",
+    body: "This task needs a secret that its low-trust boundary does not allow, so the agent was not started. "
+      + "Running it again with the same boundary will be refused again.",
+    nextAction: "Add the secret binding to the boundary's allowlist, or remove the task's need for that secret, then retry the task.",
+    tone: "danger",
+  },
   runner_revision_mismatch: {
     title: "Remote Runner is out of date",
     body: "The remote Runner does not match this Paperclip version, which is expected for a few minutes while a release updates the Runner. "
@@ -468,7 +475,7 @@ export function buildStrandedRecoveryEscalationNotice(input: {
     metadata: {
       version: 1,
       recoveryResponsibility: input.recoveryCause === "configuration_incomplete" ||
-        ["provider_quota", "claude_auth_required", "acpx_auth_required"].includes(input.sourceRun?.errorCode ?? "")
+        ["provider_quota", "claude_auth_required", "acpx_auth_required", "binding_not_allowed"].includes(input.sourceRun?.errorCode ?? "")
         ? "user" : "system",
       sourceRunId: input.sourceRun?.id ?? null,
       sections,
