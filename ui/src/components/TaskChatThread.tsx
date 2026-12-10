@@ -3795,6 +3795,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           mentions={mentions}
                           enableReassign={enableReassign}
                           conversationMode={conversationMode}
+                          autoFocus={Boolean(conversationMode) && historyRevealed && !isMobile}
                           reassignOptions={reassignOptions}
                           agentMap={agentMap}
                           modelAgents={agentMap}
